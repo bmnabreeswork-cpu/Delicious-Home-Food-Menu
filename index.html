@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Food QR Menu</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="hero">
+    <div>
+      <h1>Delicious <span>Home Food</span></h1>
+      <p>Fresh home-made food • Scan • Order</p>
+      <div class="price-tag">Order via WhatsApp</div>
+    </div>
+    <img src="images/food-main.png" alt="Food">
+  </div>
+  <button id="adminToggleBtn" class="admin-toggle-btn">Admin Login</button>
+</header>
+
+<section>
+  <div class="products" id="productList"></div>
+</section>
+
+<!-- POPUP -->
+<div id="popup" class="popup">
+  <div class="popup-content">
+    <span class="close" id="popupClose">&times;</span>
+    <img id="popupImage">
+    <h3 id="popupName"></h3>
+    <p id="popupPrice"></p>
+    <a id="whatsappBtn" target="_blank" >Order via WhatsApp</a>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="admin-panel">
+  <h2>Admin Panel</h2>
+  <button id="adminCloseBtn" class="admin-close-btn">Close</button>
+
+  <form id="adminForm">
+    <input id="adminUser" placeholder="Username" required>
+    <input id="adminPass" type="password" placeholder="Password" required>
+    <button type="submit">Login</button>
+  </form>
+
+  <div id="productAdmin" class="hidden">
+    <h3>Manage Menu</h3>
+    <form id="productForm">
+      <input type="hidden" id="prodIndex">
+      <input id="prodName" placeholder="Food Name" required>
+      <input id="prodPrice" type="number" step="0.01" placeholder="Price (OMR)" required>
+      <input id="prodOffer" placeholder="Description" required>
+      <input id="prodImage" placeholder="Image file name" required>
+      <button type="submit">Save Item</button>
+    </form>
+    <h4>Menu Items</h4>
+    <div id="adminProductList"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div><strong>Home Food</strong><br>Fresh & Hygienic</div>
+    <div>📞 +96878508512<br>✉ bmnabreeswork@gmail.com</div>
+    <div>
+      <a href="#">Facebook</a> |
+      <a href="#">Instagram</a> |
+      <a href="https://wa.me/96878508512">WhatsApp</a>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
