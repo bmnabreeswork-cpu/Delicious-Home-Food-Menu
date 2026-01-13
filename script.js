@@ -1,119 +1,218 @@
-// INITIAL DATA
-let products = JSON.parse(localStorage.getItem("products")) || [
-  {name:"Chicken Biriyani", price:2.0, offer:"Home Made", image:"images/chicken-biriyani.png"},
-  {name:"Vegetable Curry", price:0.8, offer:"Fresh Daily", image:"images/vegetable-curry.png"},
-  {name:"Dal Curry", price:0.7, offer:"Healthy", image:"images/dal-curry.png"},
-  {name:"Chicken Curry", price:2.0, offer:"Home Made", image:"images/chicken-curry.png"},
-  {name:"Mutton Curry", price:1.5, offer:"Fresh Daily", image:"images/mutton-curry.png"},
-  {name:"Beef Curry", price:1.5, offer:"Fresh Daily", image:"images/beef-curry.png"},
-  {name:"Chicken Noodles", price:1.3, offer:"Home Style", image:"images/chicken-noodles.png"},
-  {name:"Macaroni Pasta", price:1.4, offer:"Home Made", image:"images/macaroni-pasta.png"}
+// ================= PRELOADED DATA =================
+let products = [
+  {
+    name: "Laptop Package",
+    desc: "Dell laptop with charger, fragile",
+    from: "Muscat – Ruwi",
+    to: "Sohar – Industrial Area",
+    gps: "https://maps.google.com/?q=23.5880,58.3829",
+    charge: "4.500"
+  },
+  {
+    name: "Office Documents",
+    desc: "Confidential files, sealed envelope",
+    from: "Muscat – Al Khuwair",
+    to: "Barka – Commercial Area",
+    gps: "https://maps.google.com/?q=23.6150,58.5300",
+    charge: "2.000"
+  },
+  {
+    name: "Restaurant Food Box",
+    desc: "Packed hot meals, handle with care",
+    from: "Muscat – Qurum",
+    to: "Seeb – Al Hail",
+    gps: "https://maps.google.com/?q=23.6450,58.1800",
+    charge: "3.000"
+  }
 ];
 
+// Save to localStorage (force reload for demo)
+localStorage.setItem("courierProducts", JSON.stringify(products));
+products = JSON.parse(localStorage.getItem("courierProducts"));
 
-// ELEMENTS
-const productList = document.getElementById("productList");
-const popup = document.getElementById("popup");
-const popupImage = document.getElementById("popupImage");
-const popupName = document.getElementById("popupName");
-const popupPrice = document.getElementById("popupPrice");
-const whatsappBtn = document.getElementById("whatsappBtn");
-const popupClose = document.getElementById("popupClose");
-
+// ================= ELEMENTS =================
+const productGrid = document.getElementById("productGrid");
+const loginPanel = document.getElementById("loginPanel");
 const adminPanel = document.getElementById("adminPanel");
-const adminToggleBtn = document.getElementById("adminToggleBtn");
-const adminCloseBtn = document.getElementById("adminCloseBtn");
-const adminForm = document.getElementById("adminForm");
+const adminList = document.getElementById("adminList");
+
+const adminBtn = document.getElementById("adminBtn");
+const closeLogin = document.getElementById("closeLogin");
+const loginBtn = document.getElementById("loginBtn");
 const adminUser = document.getElementById("adminUser");
 const adminPass = document.getElementById("adminPass");
+const closeAdmin = document.getElementById("closeAdmin");
+const logoutBtn = document.getElementById("logoutBtn");
 
-const productAdmin = document.getElementById("productAdmin");
-const productForm = document.getElementById("productForm");
-const adminProductList = document.getElementById("adminProductList");
-
-const prodIndex = document.getElementById("prodIndex");
 const prodName = document.getElementById("prodName");
-const prodPrice = document.getElementById("prodPrice");
-const prodOffer = document.getElementById("prodOffer");
-const prodImage = document.getElementById("prodImage");
+const prodDesc = document.getElementById("prodDesc");
+const prodFrom = document.getElementById("prodFrom");
+const prodTo = document.getElementById("prodTo");
+const prodGPS = document.getElementById("prodGPS");
+const prodCharge = document.getElementById("prodCharge");
+const addProduct = document.getElementById("addProduct");
 
-// LOAD PRODUCTS
-function loadProducts(){
-  productList.innerHTML="";
-  products.forEach((p,i)=>{
-    productList.innerHTML+=`
-      <div class="product" data-i="${i}">
-        <div class="badge">${p.offer}</div>
-        <img src="${p.image}">
+let editIndex = null;
+
+// ================= ADD YOUR DELIVERY POPUP ELEMENTS =================
+const addDeliveryBtn = document.getElementById("addDeliveryBtn");
+const deliveryPopup = document.getElementById("deliveryPopup");
+const closePopup = document.getElementById("closePopup");
+const shareWhatsapp = document.getElementById("shareWhatsapp");
+const fromInput = document.getElementById("fromLocation");
+const toInput = document.getElementById("toLocation");
+
+// ================= LOAD PRODUCTS =================
+function loadProducts() {
+  products = JSON.parse(localStorage.getItem("courierProducts")) || [];
+  productGrid.innerHTML = "";
+
+  if(products.length === 0){
+    productGrid.innerHTML = "<p>No deliveries available</p>";
+  }
+
+  products.forEach((p) => {
+    productGrid.innerHTML += `
+      <div class="card">
         <h3>${p.name}</h3>
-        <p>OMR ${p.price.toFixed(2)}</p>
-      </div>`;
+        <p class="desc">${p.desc}</p>
+        <p><strong>From:</strong> ${p.from}</p>
+        <p><strong>To:</strong> ${p.to}</p>
+        <p class="price">Delivery Charge: OMR ${p.charge}</p>
+        <a href="${p.gps}" target="_blank" class="map-btn">📍 Open Location</a>
+        <a href="https://wa.me/?text=${encodeURIComponent(
+          `📦 Courier Delivery\n\nProduct: ${p.name}\nDescription: ${p.desc}\nFrom: ${p.from}\nTo: ${p.to}\nCharge: OMR ${p.charge}\nLocation: ${p.gps}`
+        )}" target="_blank" class="wa-btn">Send via WhatsApp</a>
+      </div>
+    `;
   });
-  localStorage.setItem("products",JSON.stringify(products));
+
+  localStorage.setItem("courierProducts", JSON.stringify(products));
+  loadAdminList();
 }
-loadProducts();
 
-// POPUP
-productList.onclick=e=>{
-  const card=e.target.closest(".product");
-  if(!card)return;
-  const p=products[card.dataset.i];
-  popup.style.display="flex";
-  popupImage.src=p.image;
-  popupName.textContent=p.name;
-  popupPrice.textContent=`OMR ${p.price.toFixed(2)}`;
-  whatsappBtn.href=`https://wa.me/96878508512?text=`+
-    encodeURIComponent(`Order:\n${p.name}\nPrice: OMR ${p.price.toFixed(2)}`);
-};
-popupClose.onclick=()=>popup.style.display="none";
-popup.onclick=e=>{if(e.target===popup)popup.style.display="none"};
+// ================= ADMIN PANEL LIST =================
+function loadAdminList() {
+  adminList.innerHTML = "";
 
-// ADMIN
-adminToggleBtn.onclick=()=>adminPanel.classList.add("show");
-adminCloseBtn.onclick=()=>adminPanel.classList.remove("show");
-
-adminForm.onsubmit=e=>{
-  e.preventDefault();
-  if(adminUser.value==="nabrees123"&&adminPass.value==="nabrees123"){
-    adminForm.classList.add("hidden");
-    productAdmin.classList.remove("hidden");
-    renderAdmin();
-  }else alert("Invalid login");
-};
-
-productForm.onsubmit=e=>{
-  e.preventDefault();
-  const item={
-    name:prodName.value,
-    price:+prodPrice.value,
-    offer:prodOffer.value,
-    image:"images/"+prodImage.value
-  };
-  prodIndex.value===""?products.push(item):products[prodIndex.value]=item;
-  productForm.reset();prodIndex.value="";
-  loadProducts();renderAdmin();
-};
-
-function renderAdmin(){
-  adminProductList.innerHTML="";
   products.forEach((p,i)=>{
-    adminProductList.innerHTML+=`
-      <div>${p.name}
-      <button onclick="editItem(${i})">Edit</button>
-      <button onclick="deleteItem(${i})">Delete</button></div>`;
+    adminList.innerHTML += `
+      <div class="admin-item">
+        <strong>${p.name}</strong>
+        <div class="admin-actions">
+          <button onclick="editProduct(${i})">✏️ Edit</button>
+          <button onclick="deleteProduct(${i})" class="danger">🗑️ Delete</button>
+        </div>
+      </div>
+    `;
   });
 }
-window.editItem=i=>{
-  const p=products[i];
-  prodIndex.value=i;
-  prodName.value=p.name;
-  prodPrice.value=p.price;
-  prodOffer.value=p.offer;
-  prodImage.value=p.image.replace("images/","");
-};
-window.deleteItem=i=>{
-  if(confirm("Delete this item?")){
-    products.splice(i,1);
-    loadProducts();renderAdmin();
+
+// ================= ADMIN LOGIN =================
+adminBtn.onclick = ()=> loginPanel.style.display="block";
+closeLogin.onclick = ()=> loginPanel.style.display="none";
+
+loginBtn.onclick = ()=>{
+  if(adminUser.value==="nabrees" && adminPass.value==="nabrees123"){
+    loginPanel.style.display="none";
+    adminPanel.style.display="block";
+    loadAdminList();
+  } else {
+    alert("Invalid login");
   }
 };
+
+closeAdmin.onclick = ()=> adminPanel.style.display="none";
+logoutBtn.onclick = ()=> adminPanel.style.display="none";
+
+// ================= ADD / UPDATE =================
+addProduct.onclick = ()=>{
+  if(!prodName.value || !prodDesc.value || !prodFrom.value || !prodTo.value || !prodGPS.value || !prodCharge.value){
+    alert("Fill all fields");
+    return;
+  }
+
+  const data = {
+    name: prodName.value,
+    desc: prodDesc.value,
+    from: prodFrom.value,
+    to: prodTo.value,
+    gps: prodGPS.value,
+    charge: prodCharge.value
+  };
+
+  if(editIndex===null){
+    products.push(data);
+  } else {
+    products[editIndex]=data;
+    editIndex=null;
+    addProduct.innerText="➕ Add / Update Delivery";
+  }
+
+  clearForm();
+  localStorage.setItem("courierProducts", JSON.stringify(products));
+  loadProducts();
+};
+
+// ================= EDIT =================
+function editProduct(index){
+  const p = products[index];
+  editIndex = index;
+
+  prodName.value=p.name;
+  prodDesc.value=p.desc;
+  prodFrom.value=p.from;
+  prodTo.value=p.to;
+  prodGPS.value=p.gps;
+  prodCharge.value=p.charge;
+
+  addProduct.innerText="✏️ Update Delivery";
+}
+
+// ================= DELETE =================
+function deleteProduct(index){
+  if(confirm("Delete this delivery?")){
+    products.splice(index,1);
+    localStorage.setItem("courierProducts", JSON.stringify(products));
+    loadProducts();
+  }
+}
+
+// ================= CLEAR FORM =================
+function clearForm(){
+  prodName.value="";
+  prodDesc.value="";
+  prodFrom.value="";
+  prodTo.value="";
+  prodGPS.value="";
+  prodCharge.value="";
+}
+
+// ================= ADD YOUR DELIVERY POPUP =================
+addDeliveryBtn.addEventListener("click", ()=> deliveryPopup.style.display="flex");
+closePopup.addEventListener("click", ()=>{
+  deliveryPopup.style.display="none";
+  fromInput.value="";
+  toInput.value="";
+});
+
+shareWhatsapp.addEventListener("click", ()=>{
+  const from = fromInput.value.trim();
+  const to = toInput.value.trim();
+
+  if(!from || !to){
+    alert("Please fill both From and To fields!");
+    return;
+  }
+
+  const message=`📦 Delivery Details\nFrom: ${from}\nTo: ${to}`;
+  const whatsappURL=`https://wa.me/?text=${encodeURIComponent(message)}`;
+  window.open(whatsappURL,"_blank");
+
+  deliveryPopup.style.display="none";
+  fromInput.value="";
+  toInput.value="";
+});
+
+// ================= INITIAL LOAD =================
+loadProducts();
